@@ -1,163 +1,103 @@
-<div class="post pl-1 pr-1 pl-md-2 pr-md-2"><h1 data-toc-skip="">Spring Circular Reference - BeanCurrentlyInCreationException</h1><div class="post-meta text-muted"> <span> Posted <em class="" data-toggle="tooltip" data-placement="bottom" data-original-title="Wed, Aug 10, 2016 3:01 PM" title="">Aug 10, 2016</em> </span> <span> Updated <em class="" data-toggle="tooltip" data-placement="bottom" data-original-title="Thu, Jun 8, 2023 11:35 AM" title="">Jun 8, 2023</em> </span><div class="d-flex justify-content-between"> <span> By <em> <a href="https://twitter.com/rudaliszka">Przemysław Wojnowski</a> </em> </span><div> <span class="readtime" data-toggle="tooltip" data-placement="bottom" title="" data-original-title="967 words"> <em>5 min</em> read</span></div></div></div><div class="post-content"><p><strong>BeanCurrentlyInCreationException</strong> is thrown by <strong>Spring Framework</strong> when it meets <strong>circular reference</strong> while setting up application context. Here we show what is it and how to fix it!</p><h1 id="beans-with-circular-reference">Beans with circular reference</h1><h2 id="bean-a-with-constructor-injected-bean-b"><span class="mr-2">Bean A with constructor injected Bean B</span><a href="#bean-a-with-constructor-injected-bean-b" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h2><p><em>Library</em> is a <strong>Spring Bean</strong> that is using another bean - <em>BookRepository</em> - as a dependency <a href="https://farenda.com/spring/spring-constructor-injection">injected through constructor</a>:</p><div class="language-java highlighter-rouge"><div class="code-header"> <span data-label-text="Java"><i class="fas fa-code small"></i></span> <button aria-label="copy" data-title-succeed="Copied!" data-original-title="" title=""><i class="far fa-clipboard"></i></button></div><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
-2
-3
-4
-5
-6
-7
-8
-9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
-21
-22
-23
-</pre></td><td class="rouge-code"><pre><span class="kn">package</span> <span class="nn">com.farenda.spring.tutorial.injection.conflict</span><span class="o">;</span>
+<h1 data-toc-skip="" style="box-sizing: border-box; margin-top: 3rem; margin-bottom: 1.5rem; font-weight: 400; line-height: 1.2; font-size: 1.9rem; color: var(--heading-color); font-family: Lato, &quot;Microsoft Yahei&quot;, sans-serif; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: left; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: normal; background-color: rgb(255, 255, 255); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial;">Spring Circular Reference - BeanCurrentlyInCreationException</h1><div class="post-meta text-muted" style="box-sizing: border-box; color: rgb(108, 117, 125) !important; font-size: 0.85rem; word-spacing: 1px; font-family: &quot;Source Sans Pro&quot;, &quot;Microsoft Yahei&quot;, sans-serif; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: left; text-indent: 0px; text-transform: none; widows: 2; -webkit-text-stroke-width: 0px; white-space: normal; background-color: rgb(255, 255, 255); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial;"><span style="box-sizing: border-box;">Posted<span> </span><em class="" data-toggle="tooltip" data-placement="bottom" data-original-title="Wed, Aug 10, 2016 3:01 PM" title="" style="box-sizing: border-box; font-style: normal; color: var(--text-color);">Aug 10, 2016</em><span> </span></span><span style="box-sizing: border-box;"><span> </span>Updated<span> </span><em class="" data-toggle="tooltip" data-placement="bottom" data-original-title="Thu, Jun 8, 2023 11:35 AM" title="" style="box-sizing: border-box; font-style: normal; color: var(--text-color);">Jun 8, 2023</em></span><div class="d-flex justify-content-between" style="box-sizing: border-box; display: flex !important; justify-content: space-between !important;"><span style="box-sizing: border-box;">By<span> </span><em style="box-sizing: border-box; font-style: normal; color: var(--text-color);"><a href="https://twitter.com/rudaliszka" style="box-sizing: border-box; color: var(--text-color); text-decoration: none; background-color: transparent;">Przemysław Wojnowski</a></em></span><div style="box-sizing: border-box;"><span class="readtime" data-toggle="tooltip" data-placement="bottom" title="" data-original-title="967 words" style="box-sizing: border-box;"><em style="box-sizing: border-box; font-style: normal; color: var(--text-color);">5 min</em><span> </span>read</span></div></div></div><div class="post-content" style="box-sizing: border-box; font-size: 1.03rem; margin-top: 2rem; overflow-wrap: break-word; color: rgb(52, 52, 60); font-family: &quot;Source Sans Pro&quot;, &quot;Microsoft Yahei&quot;, sans-serif; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: left; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: normal; background-color: rgb(255, 255, 255); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial;"><p style="box-sizing: border-box; margin-top: 0px; margin-bottom: 1rem;"><strong style="box-sizing: border-box; font-weight: bolder;">BeanCurrentlyInCreationException</strong><span> </span>is thrown by<span> </span><strong style="box-sizing: border-box; font-weight: bolder;">Spring Framework</strong><span> </span>when it meets<span> </span><strong style="box-sizing: border-box; font-weight: bolder;">circular reference</strong><span> </span>while setting up application context. Here we show what is it and how to fix it!</p><h1 id="beans-with-circular-reference" style="box-sizing: border-box; margin-top: 3rem; margin-bottom: 1.5rem; font-weight: 400; line-height: 1.2; font-size: 1.9rem; color: var(--heading-color); font-family: Lato, &quot;Microsoft Yahei&quot;, sans-serif;">Beans with circular reference</h1><h2 id="bean-a-with-constructor-injected-bean-b" style="box-sizing: border-box; margin-top: 2.5rem; margin-bottom: 1.25rem; font-weight: 400; line-height: 1.2; font-size: 1.5rem; color: var(--heading-color); font-family: Lato, &quot;Microsoft Yahei&quot;, sans-serif;"><span class="mr-2" style="box-sizing: border-box; margin-right: 0.5rem !important;">Bean A with constructor injected Bean B</span><a href="https://farenda.com/spring-circular-reference-beancurrentlyincreationexception/#bean-a-with-constructor-injected-bean-b" class="anchor text-muted" style="box-sizing: border-box; color: rgb(108, 117, 125) !important; text-decoration: none; background-color: transparent; font-size: 19.2px; visibility: hidden; opacity: 0; transition: opacity 0.25s ease-in 0s, visibility 0s ease-in 0.25s; border-bottom: 1px solid var(--link-underline-color);"><i class="fas fa-hashtag" style="box-sizing: border-box; -webkit-font-smoothing: antialiased; display: inline-block; font-style: normal; font-variant: normal; text-rendering: auto; line-height: 1; font-family: &quot;Font Awesome 5 Free&quot;; font-weight: 900; user-select: none;"></i></a></h2><p style="box-sizing: border-box; margin-top: 0px; margin-bottom: 1rem;"><em style="box-sizing: border-box;">Library</em><span> </span>is a<span> </span><strong style="box-sizing: border-box; font-weight: bolder;">Spring Bean</strong><span> </span>that is using another bean -<span> </span><em style="box-sizing: border-box;">BookRepository</em><span> </span>- as a dependency<span> </span><a href="https://farenda.com/spring/spring-constructor-injection" style="box-sizing: border-box; color: var(--link-color); text-decoration: none; background-color: transparent; border-bottom: 1px solid var(--link-underline-color);">injected through constructor</a>:</p><div class="language-java highlighter-rouge" style="box-sizing: border-box; border-radius: 6px; background: var(--highlight-bg-color); color: var(--highlighter-rouge-color); margin-top: 0.5rem; margin-bottom: 1.2em;"><div class="code-header" style="box-sizing: border-box; user-select: none; display: flex; justify-content: space-between; align-items: center; height: 2.25rem;"><span data-label-text="Java" style="box-sizing: border-box;"><i class="fas fa-code small" style="box-sizing: border-box; font-size: 11.536px; font-weight: 900; -webkit-font-smoothing: antialiased; display: inline-block; font-style: normal; font-variant: normal; text-rendering: auto; line-height: 1; font-family: &quot;Font Awesome 5 Free&quot;; user-select: none; margin-right: 0.4rem; color: var(--code-header-icon-color);"></i></span><button aria-label="copy" data-title-succeed="Copied!" data-original-title="" title="" style="box-sizing: border-box; border-radius: 6px; margin: 0px; font-family: inherit; font-size: inherit; line-height: inherit; overflow: visible; text-transform: none; appearance: button; cursor: pointer; border: 1px solid rgba(0, 0, 0, 0); height: 2.25rem; width: 2.25rem; padding: 0px; background-color: inherit;"><i class="far fa-clipboard" style="box-sizing: border-box; -webkit-font-smoothing: antialiased; display: inline-block; font-style: normal; font-variant: normal; text-rendering: auto; line-height: 1; font-weight: 400; font-family: &quot;Font Awesome 5 Free&quot;; user-select: none; color: var(--code-header-icon-color);"></i></button></div><div class="highlight" style="box-sizing: border-box; border-radius: 6px; background: var(--highlight-bg-color); overflow: auto; padding-top: 0.5rem; padding-bottom: 1rem;"><code style="box-sizing: border-box; font-family: SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Courier New&quot;, monospace; font-size: 14.42px; color: rgba(0, 0, 0, 0); overflow-wrap: break-word; hyphens: none;">
 
-<span class="kn">import</span> <span class="nn">org.springframework.beans.factory.annotation.Autowired</span><span class="o">;</span>
-<span class="kn">import</span> <span class="nn">org.springframework.stereotype.Component</span><span class="o">;</span>
+1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 | package com.farenda.spring.tutorial.injection.conflict;  import org.springframework.beans.factory.annotation.Autowired; import org.springframework.stereotype.Component;  @Component public class Library {      private BookRepository bookRepository;      @Autowired     public Library(BookRepository bookRepository) {         this.bookRepository = bookRepository;     }      public String findBook(int id) {         return bookRepository.titleById(id);     }      public String name() {         return "Public library #1";     } }
+-- | --
 
-<span class="nd">@Component</span>
-<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Library</span> <span class="o">{</span>
 
-    <span class="kd">private</span> <span class="nc">BookRepository</span> <span class="n">bookRepository</span><span class="o">;</span>
+</code></div></div></div>Spring Circular Reference - BeanCurrentlyInCreationException
+Posted Aug 10, 2016  Updated Jun 8, 2023
+By [Przemysław Wojnowski](https://twitter.com/rudaliszka)
+5 min read
+BeanCurrentlyInCreationException is thrown by Spring Framework when it meets circular reference while setting up application context. Here we show what is it and how to fix it!
 
-    <span class="nd">@Autowired</span>
-    <span class="kd">public</span> <span class="nf">Library</span><span class="o">(</span><span class="nc">BookRepository</span> <span class="n">bookRepository</span><span class="o">)</span> <span class="o">{</span>
-        <span class="k">this</span><span class="o">.</span><span class="na">bookRepository</span> <span class="o">=</span> <span class="n">bookRepository</span><span class="o">;</span>
-    <span class="o">}</span>
+Beans with circular reference
+Bean A with constructor injected Bean B
+Library is a Spring Bean that is using another bean - BookRepository - as a dependency [injected through constructor](https://farenda.com/spring/spring-constructor-injection):
 
-    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">findBook</span><span class="o">(</span><span class="kt">int</span> <span class="n">id</span><span class="o">)</span> <span class="o">{</span>
-        <span class="k">return</span> <span class="n">bookRepository</span><span class="o">.</span><span class="na">titleById</span><span class="o">(</span><span class="n">id</span><span class="o">);</span>
-    <span class="o">}</span>
+package com.farenda.spring.tutorial.injection.conflict;
 
-    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">name</span><span class="o">()</span> <span class="o">{</span>
-        <span class="k">return</span> <span class="s">"Public library #1"</span><span class="o">;</span>
-    <span class="o">}</span>
-<span class="o">}</span>
-</pre></td></tr></tbody></table></code></div></div><h2 id="bean-b-with-constructor-injected-bean-a---circular-reference"><span class="mr-2">Bean B with constructor injected Bean A - circular reference</span><a href="#bean-b-with-constructor-injected-bean-a---circular-reference" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h2><p><em>BookRepository</em>, for some reason, want’s to have <em>Library</em> injected, also through constructor:</p><div class="language-java highlighter-rouge"><div class="code-header"> <span data-label-text="Java"><i class="fas fa-code small"></i></span> <button aria-label="copy" data-title-succeed="Copied!" data-original-title="" title=""><i class="far fa-clipboard"></i></button></div><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
-2
-3
-4
-5
-6
-7
-8
-9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
-21
-22
-23
-24
-25
-26
-27
-28
-29
-30
-31
-32
-</pre></td><td class="rouge-code"><pre><span class="kn">package</span> <span class="nn">com.farenda.spring.tutorial.injection.conflict</span><span class="o">;</span>
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
-<span class="kn">import</span> <span class="nn">org.springframework.beans.factory.annotation.Autowired</span><span class="o">;</span>
-<span class="kn">import</span> <span class="nn">org.springframework.stereotype.Repository</span><span class="o">;</span>
+@Component
+public class Library {
 
-<span class="kn">import</span> <span class="nn">java.util.HashMap</span><span class="o">;</span>
-<span class="kn">import</span> <span class="nn">java.util.Map</span><span class="o">;</span>
+    private BookRepository bookRepository;
 
-<span class="nd">@Repository</span>
-<span class="kd">public</span> <span class="kd">class</span> <span class="nc">BookRepository</span> <span class="o">{</span>
+    @Autowired
+    public Library(BookRepository bookRepository) {
+        this.bookRepository = bookRepository;
+    }
 
-    <span class="kd">private</span> <span class="nc">Library</span> <span class="n">library</span><span class="o">;</span>
+    public String findBook(int id) {
+        return bookRepository.titleById(id);
+    }
 
-    <span class="nd">@Autowired</span>
-    <span class="kd">public</span> <span class="nf">BookRepository</span><span class="o">(</span><span class="nc">Library</span> <span class="n">library</span><span class="o">)</span> <span class="o">{</span>
-        <span class="k">this</span><span class="o">.</span><span class="na">library</span> <span class="o">=</span> <span class="n">library</span><span class="o">;</span>
-    <span class="o">}</span>
+    public String name() {
+        return "Public library #1";
+    }
+}
+Bean B with constructor injected Bean A - circular reference
+BookRepository, for some reason, want’s to have Library injected, also through constructor:
 
-    <span class="c1">// It's our local database ;-)</span>
-    <span class="kd">private</span> <span class="nc">Map</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">,</span> <span class="nc">String</span><span class="o">&gt;</span> <span class="n">books</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">HashMap</span><span class="o">&lt;&gt;();</span>
+package com.farenda.spring.tutorial.injection.conflict;
 
-    <span class="o">{</span>
-        <span class="n">books</span><span class="o">.</span><span class="na">put</span><span class="o">(</span><span class="mi">1</span><span class="o">,</span> <span class="s">"Effective Java, 2nd edition"</span><span class="o">);</span>
-        <span class="n">books</span><span class="o">.</span><span class="na">put</span><span class="o">(</span><span class="mi">2</span><span class="o">,</span> <span class="s">"Java Concurrency in Practice"</span><span class="o">);</span>
-        <span class="n">books</span><span class="o">.</span><span class="na">put</span><span class="o">(</span><span class="mi">3</span><span class="o">,</span> <span class="s">"Spring in Action"</span><span class="o">);</span>
-    <span class="o">}</span>
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
 
-    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">titleById</span><span class="o">(</span><span class="kt">int</span> <span class="n">id</span><span class="o">)</span> <span class="o">{</span>
-        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"In a library: "</span> <span class="o">+</span> <span class="n">library</span><span class="o">.</span><span class="na">name</span><span class="o">());</span>
-        <span class="k">return</span> <span class="n">books</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="n">id</span><span class="o">);</span>
-    <span class="o">}</span>
-<span class="o">}</span>
-</pre></td></tr></tbody></table></code></div></div><h1 id="the-application-runner">The application runner</h1><p>The simplest <a href="http://farenda.com/java/spring-boot-hello-world">Spring Boot</a> app to run the code:</p><div class="language-java highlighter-rouge"><div class="code-header"> <span data-label-text="Java"><i class="fas fa-code small"></i></span> <button aria-label="copy" data-title-succeed="Copied!" data-original-title="" title=""><i class="far fa-clipboard"></i></button></div><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
-2
-3
-4
-5
-6
-7
-8
-9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
-</pre></td><td class="rouge-code"><pre><span class="kn">package</span> <span class="nn">com.farenda.spring.tutorial.injection.conflict</span><span class="o">;</span>
+import java.util.HashMap;
+import java.util.Map;
 
-<span class="kn">import</span> <span class="nn">org.springframework.boot.SpringApplication</span><span class="o">;</span>
-<span class="kn">import</span> <span class="nn">org.springframework.context.ApplicationContext</span><span class="o">;</span>
-<span class="kn">import</span> <span class="nn">org.springframework.context.annotation.ComponentScan</span><span class="o">;</span>
-<span class="kn">import</span> <span class="nn">org.springframework.context.annotation.Configuration</span><span class="o">;</span>
+@Repository
+public class BookRepository {
 
-<span class="nd">@Configuration</span>
-<span class="nd">@ComponentScan</span>
-<span class="kd">public</span> <span class="kd">class</span> <span class="nc">InjectionConflict</span> <span class="o">{</span>
+    private Library library;
 
-    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
-        <span class="nc">ApplicationContext</span> <span class="n">context</span> <span class="o">=</span> <span class="nc">SpringApplication</span>
-                <span class="o">.</span><span class="na">run</span><span class="o">(</span><span class="nc">InjectionConflict</span><span class="o">.</span><span class="na">class</span><span class="o">,</span> <span class="n">args</span><span class="o">);</span>
+    @Autowired
+    public BookRepository(Library library) {
+        this.library = library;
+    }
 
-        <span class="nc">Library</span> <span class="n">library</span> <span class="o">=</span> <span class="n">context</span><span class="o">.</span><span class="na">getBean</span><span class="o">(</span><span class="nc">Library</span><span class="o">.</span><span class="na">class</span><span class="o">);</span>
+    // It's our local database ;-)
+    private Map<Integer, String> books = new HashMap<>();
 
-        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Title 2: "</span> <span class="o">+</span> <span class="n">library</span><span class="o">.</span><span class="na">findBook</span><span class="o">(</span><span class="mi">2</span><span class="o">));</span>
-    <span class="o">}</span>
-<span class="o">}</span>
-</pre></td></tr></tbody></table></code></div></div><p>When we run the above code the application will fail during startup with <strong>UnsatisfiedDependencyException</strong> exception, which is caused by <strong>BeanCurrentlyInCreationException</strong>:</p><div class="language-plaintext highlighter-rouge"><div class="code-header"> <span data-label-text="Plaintext"><i class="fas fa-code small"></i></span> <button aria-label="copy" data-title-succeed="Copied!" data-original-title="" title=""><i class="far fa-clipboard"></i></button></div><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
-2
-3
-4
-5
-6
-7
-8
-9
-</pre></td><td class="rouge-code"><pre>2016-08-09 23:29:01.530  INFO 11796 --- [           main] c.f.s.t.i.conflict.InjectionConflict     : Starting InjectionConflict on namek with PID 11796 (/home/przemek/Dropbox/projekty/farenda/java/spring-tutorial/build/classes/main started by przemek in /home/przemek/Dropbox/projekty/farenda/java/spring-tutorial)
+    {
+        books.put(1, "Effective Java, 2nd edition");
+        books.put(2, "Java Concurrency in Practice");
+        books.put(3, "Spring in Action");
+    }
+
+    public String titleById(int id) {
+        System.out.println("In a library: " + library.name());
+        return books.get(id);
+    }
+}
+The application runner
+The simplest [Spring Boot](http://farenda.com/java/spring-boot-hello-world) app to run the code:
+
+package com.farenda.spring.tutorial.injection.conflict;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ComponentScan
+public class InjectionConflict {
+
+    public static void main(String[] args) {
+        ApplicationContext context = SpringApplication
+                .run(InjectionConflict.class, args);
+
+        Library library = context.getBean(Library.class);
+
+        System.out.println("Title 2: " + library.findBook(2));
+    }
+}
+When we run the above code the application will fail during startup with UnsatisfiedDependencyException exception, which is caused by BeanCurrentlyInCreationException:
+
+2016-08-09 23:29:01.530  INFO 11796 --- [           main] c.f.s.t.i.conflict.InjectionConflict     : Starting InjectionConflict on namek with PID 11796 (/home/przemek/Dropbox/projekty/farenda/java/spring-tutorial/build/classes/main started by przemek in /home/przemek/Dropbox/projekty/farenda/java/spring-tutorial)
 2016-08-09 23:29:01.535  INFO 11796 --- [           main] c.f.s.t.i.conflict.InjectionConflict     : No active profile set, falling back to default profiles: default
 2016-08-09 23:29:01.612  INFO 11796 --- [           main] s.c.a.AnnotationConfigApplicationContext : Refreshing org.springframework.context.annotation.AnnotationConfigApplicationContext@2eda0940: startup date [Tue Aug 09 23:29:01 CEST 2016]; root of context hierarchy
 2016-08-09 23:29:02.147  WARN 11796 --- [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'bookRepository' defined in file [/home/przemek/Dropbox/projekty/farenda/java/spring-tutorial/build/classes/main/com/farenda/spring/tutorial/injection/conflict/BookRepository.class]: Unsatisfied dependency expressed through constructor argument with index 0 of type [com.farenda.spring.tutorial.injection.conflict.Library]: Error creating bean with name 'library' defined in file [/home/przemek/Dropbox/projekty/farenda/java/spring-tutorial/build/classes/main/com/farenda/spring/tutorial/injection/conflict/Library.class]: Unsatisfied dependency expressed through constructor argument with index 0 of type [com.farenda.spring.tutorial.injection.conflict.BookRepository]: Error creating bean with name 'bookRepository': Requested bean is currently in creation: Is there an unresolvable circular reference?; nested exception is org.springframework.beans.factory.BeanCurrentlyInCreationException: Error creating bean with name 'bookRepository': Requested bean is currently in creation: Is there an unresolvable circular reference?; nested exception is org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'library' defined in file [/home/przemek/Dropbox/projekty/farenda/java/spring-tutorial/build/classes/main/com/farenda/spring/tutorial/injection/conflict/Library.class]: Unsatisfied dependency expressed through constructor argument with index 0 of type [com.farenda.spring.tutorial.injection.conflict.BookRepository]: Error creating bean with name 'bookRepository': Requested bean is currently in creation: Is there an unresolvable circular reference?; nested exception is org.springframework.beans.factory.BeanCurrentlyInCreationException: Error creating bean with name 'bookRepository': Requested bean is currently in creation: Is there an unresolvable circular reference?
@@ -166,62 +106,39 @@
 org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'bookRepository' defined in file [/home/przemek/Dropbox/projekty/farenda/java/spring-tutorial/build/classes/main/com/farenda/spring/tutorial/injection/conflict/BookRepository.class]: Unsatisfied dependency expressed through constructor argument with index 0 of type [com.farenda.spring.tutorial.injection.conflict.Library]: Error creating bean with name 'library' defined in file [/home/przemek/Dropbox/projekty/farenda/java/spring-tutorial/build/classes/main/com/farenda/spring/tutorial/injection/conflict/Library.class]: Unsatisfied dependency expressed through constructor argument with index 0 of type [com.farenda.spring.tutorial.injection.conflict.BookRepository]: Error creating bean with name 'bookRepository': Requested bean is currently in creation: Is there an unresolvable circular reference?; nested exception is org.springframework.beans.factory.BeanCurrentlyInCreationException: Error creating bean with name 'bookRepository': Requested bean is currently in creation: Is there an unresolvable circular reference?; nested exception is org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'library' defined in file [/home/przemek/Dropbox/projekty/farenda/java/spring-tutorial/build/classes/main/com/farenda/spring/tutorial/injection/conflict/Library.class]: Unsatisfied dependency expressed through constructor argument with index 0 of type [com.farenda.spring.tutorial.injection.conflict.BookRepository]: Error creating bean with name 'bookRepository': Requested bean is currently in creation: Is there an unresolvable circular reference?; nested exception is org.springframework.beans.factory.BeanCurrentlyInCreationException: Error creating bean with name 'bookRepository': Requested bean is currently in creation: Is there an unresolvable circular reference?
         at org.springframework.beans.factory.support.ConstructorResolver.createArgumentArray(ConstructorResolver.java:749) ~[spring-beans-4.2.6.RELEASE.jar:4.2.6.RELEASE]
         at org.springframework.beans.factory.support.ConstructorResolver.autowireConstructor(ConstructorResolver.java:185) ~[spring-beans-4.2.6.RELEASE.jar:4.2.6.RELEASE]
-</pre></td></tr></tbody></table></code></div></div><p>The reason is that <strong>Spring Framework</strong> first tries to instantiate all the beans and then inject them. When constructor dependency is used, <strong>Spring Framework</strong> cannot instantiate mutually dependent beans. To fix that the <strong>beans</strong> participating in <strong>circular reference</strong> have to use <strong>field/setter injection</strong>.</p><h1 id="fieldsetter-injection-to-break-constructor-circular-references">Field/setter injection to break constructor circular references</h1><p>To fix that let’s use <a href="https://farenda.com/spring/spring-field-injection">field injection</a> in the beans:</p><div class="language-java highlighter-rouge"><div class="code-header"> <span data-label-text="Java"><i class="fas fa-code small"></i></span> <button aria-label="copy" data-title-succeed="Copied!" data-original-title="" title=""><i class="far fa-clipboard"></i></button></div><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
-2
-3
-4
-5
-6
-7
-8
-9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
-21
-22
-23
-24
-25
-</pre></td><td class="rouge-code"><pre><span class="nd">@Repository</span>
-<span class="kd">public</span> <span class="kd">class</span> <span class="nc">BookRepository</span> <span class="o">{</span>
+The reason is that Spring Framework first tries to instantiate all the beans and then inject them. When constructor dependency is used, Spring Framework cannot instantiate mutually dependent beans. To fix that the beans participating in circular reference have to use field/setter injection.
 
-    <span class="nd">@Autowired</span>
-    <span class="kd">private</span> <span class="nc">Library</span> <span class="n">library</span><span class="o">;</span>
+Field/setter injection to break constructor circular references
+To fix that let’s use [field injection](https://farenda.com/spring/spring-field-injection) in the beans:
 
-<span class="c1">//    @Autowired</span>
-<span class="c1">//    public BookRepository(Library library) {</span>
-<span class="c1">//        this.library = library;</span>
-<span class="c1">//    }</span>
+@Repository
+public class BookRepository {
 
-<span class="c1">//...</span>
-<span class="o">}</span>
+    @Autowired
+    private Library library;
 
-<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Library</span> <span class="o">{</span>
+//    @Autowired
+//    public BookRepository(Library library) {
+//        this.library = library;
+//    }
 
-    <span class="nd">@Autowired</span>
-    <span class="kd">private</span> <span class="nc">BookRepository</span> <span class="n">bookRepository</span><span class="o">;</span>
+//...
+}
 
-<span class="c1">//    public Library(BookRepository bookRepository) {</span>
-<span class="c1">//        this.bookRepository = bookRepository;</span>
-<span class="c1">//    }</span>
+public class Library {
 
-<span class="c1">//...</span>
-<span class="o">}</span>
-</pre></td></tr></tbody></table></code></div></div><p>Now <strong>Spring Framewokr</strong> can instantiate <em>BookRepository</em>, inject it through the constructor into the <em>Library</em>, and then inject it back to the <em>BookRepository</em>:</p><div class="language-plaintext highlighter-rouge"><div class="code-header"> <span data-label-text="Plaintext"><i class="fas fa-code small"></i></span> <button aria-label="copy" data-title-succeed="Copied!" data-original-title="" title=""><i class="far fa-clipboard"></i></button></div><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
-2
-3
-4
-</pre></td><td class="rouge-code"><pre>2016-08-09 23:55:54.594  INFO 12472 --- [           main] c.f.s.t.i.conflict.InjectionConflict     : Started InjectionConflict in 1.553 seconds (JVM running for 2.679)
+    @Autowired
+    private BookRepository bookRepository;
+
+//    public Library(BookRepository bookRepository) {
+//        this.bookRepository = bookRepository;
+//    }
+
+//...
+}
+Now Spring Framewokr can instantiate BookRepository, inject it through the constructor into the Library, and then inject it back to the BookRepository:
+
+2016-08-09 23:55:54.594  INFO 12472 --- [           main] c.f.s.t.i.conflict.InjectionConflict     : Started InjectionConflict in 1.553 seconds (JVM running for 2.679)
 In a library: Public library #1
 Title 2: Java Concurrency in Practice
 2016-08-09 23:55:54.605  INFO 12472 --- [       Thread-1] s.c.a.AnnotationConfigApplicationContext : Closing org.springframework.context.annotation.AnnotationConfigApplicationContext@2eda0940: startup date [Tue Aug 09 23:55:54 CEST 2016]; root of context hierarchy
-</pre></td></tr></tbody></table></code></div></div><h1 id="references">References:</h1><ul><li><a href="https://farenda.com/spring/spring-constructor-injection">Spring Constructor Injection</a></li><li><a href="https://farenda.com/spring/spring-setter-injection">Spring Setter Injection</a></li><li><a href="https://farenda.com/spring/spring-field-injection">Spring Field Injection</a></li></ul></div><div class="post-tail-wrapper text-muted"><div class="post-tags"> <i class="fa fa-tags fa-fw mr-1"></i> <a href="/tags/java/" class="post-tag no-text-decoration">java</a> <a href="/tags/spring/" class="post-tag no-text-decoration">spring</a></div><div class="post-tail-bottom d-flex justify-content-between align-items-center mt-3 pt-5 pb-2"><div class="license-wrapper"> This post is licensed under <a href="https://creativecommons.org/licenses/by/4.0/"> CC BY 4.0 </a> by the author.</div><div class="share-wrapper"> <span class="share-label text-muted mr-1">Share</span> <span class="share-icons"> <a href="https://twitter.com/intent/tweet?text=Spring%20Circular%20Reference%20-%20BeanCurrentlyInCreationException%20-%20Farenda&amp;url=https%3A%2F%2Ffarenda.com%2Fspring-circular-reference-beancurrentlyincreationexception%2F" data-toggle="tooltip" data-placement="top" title="" target="_blank" rel="noopener" aria-label="Twitter" data-original-title="Twitter"> <i class="fa-fw fab fa-twitter"></i> </a> <a href="https://www.facebook.com/sharer/sharer.php?title=Spring%20Circular%20Reference%20-%20BeanCurrentlyInCreationException%20-%20Farenda&amp;u=https%3A%2F%2Ffarenda.com%2Fspring-circular-reference-beancurrentlyincreationexception%2F" data-toggle="tooltip" data-placement="top" title="" target="_blank" rel="noopener" aria-label="Facebook" data-original-title="Facebook"> <i class="fa-fw fab fa-facebook-square"></i> </a> <a href="https://t.me/share/url?url=https%3A%2F%2Ffarenda.com%2Fspring-circular-reference-beancurrentlyincreationexception%2F&amp;text=Spring%20Circular%20Reference%20-%20BeanCurrentlyInCreationException%20-%20Farenda" data-toggle="tooltip" data-placement="top" title="" target="_blank" rel="noopener" aria-label="Telegram" data-original-title="Telegram"> <i class="fa-fw fab fa-telegram"></i> </a> <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Ffarenda.com%2Fspring-circular-reference-beancurrentlyincreationexception%2F" data-toggle="tooltip" data-placement="top" title="" target="_blank" rel="noopener" aria-label="Linkedin" data-original-title="Linkedin"> <i class="fa-fw fab fa-linkedin"></i> </a> <i id="copy-link" class="fa-fw fas fa-link small" data-toggle="tooltip" data-placement="top" title="" data-title-succeed="Link copied successfully!" data-original-title="Copy link"> </i> </span></div></div></div></div>
