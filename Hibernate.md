@@ -1,6 +1,6 @@
 # Grails Notes
-# -Access to session and hibernate-
-## -getting session-
+## Access to session and hibernate-
+### getting session-
 
 `def sessionFactory`
 
@@ -8,9 +8,9 @@
 
 `RequestContextHolder.currentRequestAttributes().getSession()`
 
-#  -get hibernate datastore in session- 
+##  -get hibernate datastore in session- 
 
-##  -Get hibernatedatasource- 
+###  -Get hibernatedatasource- 
 
 [hibernate datastore ex.](https://guides.grails.org/grails-dynamic-multiple-datasources/guide/index.html  )
 
@@ -27,12 +27,12 @@
         hibernateDatastore.getConnectionSources().addConnectionSource(databaseConfiguration.dataSourceName, databaseConfiguration.configuration) 
     }
 
-## -get table columns-
+### -get table columns-
 
 hibernateDatastore.getSessionFactory().getClassMetadata(GroupCompare).getProperties().sort()
 
 ctx.sessionFactory.getClassMetadata(Team).attributes.collect{it.name}
-## -get data bindings/properties/class/domain table/declared fields-
+### -get data bindings/properties/class/domain table/declared fields-
 
 `def mapping =  org.grails.orm.hibernate.cfg.GrailsDomainBinder.getMapping(UserGroup)`
 
@@ -40,7 +40,7 @@ ctx.sessionFactory.getClassMetadata(Team).attributes.collect{it.name}
 
 `org.grails.orm.hibernate.cfg.GrailsDomainBinder.getMapping(groupCompare.class).class.declaedFields`
 
-## -get a service-
+### -get a service-
 
 
 
